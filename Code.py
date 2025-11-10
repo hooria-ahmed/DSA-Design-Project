@@ -91,9 +91,94 @@ def make_heap(frequency_dict):
         my_heap.push(node)
     return my_heap
 
-freq_dict = build_frequency(text)
-heap = make_heap(freq_dict)
 
-print("Heap contents:")
-for node in heap.heap:
-    print(node)
+# HUFFMAN TREE
+def generate_codes(node, current_code="", codes={}):
+    if node is None:
+        return
+
+    if node.char is not None:
+        codes[node.char] = current_code
+        return
+
+    generate_codes(node.left, current_code + "0", codes)
+    generate_codes(node.right, current_code + "1", codes)
+
+    return codes
+
+
+def compress(text, codes):
+    encoded_text = "".join(codes[ch] for ch in text)
+    with open("compressed.bin", "wb") as f:
+        f.write(int(encoded_text, 2).to_bytes((len(encoded_text) + 7) // 8, byteorder="big"))
+
+
+def decode_text(encoded_text, root):
+    decoded_text = ""
+    current = root
+
+    for bit in encoded_text:
+        # Move left for '0' and right for '1'
+        if bit == '0':
+            current = current.left
+        else:
+            current = current.right
+
+        # If it's a leaf node → found a character
+        if current.left is None and current.right is None:
+            decoded_text += current.char
+            current = root  # go back to top for next character
+    print("Compression Ratio:", len(encoded_text) / (len(text) * 8))
+
+    return decoded_text
+
+
+if _name_ == "_main_":
+    # Step 1: Build frequency dictionary
+    freq_dict = build_frequency(text)
+    print("Character Frequencies:")
+    for char, freq in freq_dict.items():
+        print(f"'{char}': {freq}")
+    print()
+
+    # Step 2: Build heap
+    heap = make_heap(freq_dict)
+
+    # Step 3: Build Huffman Tree
+    while heap.get_size() > 1:
+        node1 = heap.pop()
+        node2 = heap.pop()
+
+        merged = Node(None, node1.freq + node2.freq)
+        merged.left = node1
+        merged.right = node2
+
+        heap.push(merged)
+
+    # Root of Huffman Tree
+    root = heap.pop()
+
+    # Step 4: Generate Huffman codes
+    codes = generate_codes(root)
+    print("Huffman Codes:")
+    for char, code in codes.items():
+        print(f"'{char}': {code}")
+    print()
+
+    # Step 5: Compress and save file
+    compress(text, codes)
+    print("File compressed successfully into 'compressed.bin'.")
+
+    # Step 6: Decode back (for testing)
+    encoded_text = "".join(codes[ch] for ch in text)
+    decoded_text = decode_text(encoded_text, root)
+
+    print("\nDecoded Text:")
+    print(decoded_text)
+
+# freq_dict = build_frequency(text)
+# heap = make_heap(freq_dict)
+
+# print("Heap contents:")
+# for node in heap.heap:
+#     print(node)
