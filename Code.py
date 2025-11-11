@@ -133,7 +133,7 @@ def decode_text(encoded_text, root):
     return decoded_text
 
 
-if _name_ == "_main_":
+if __name__ == "_main_":
     # Step 1: Build frequency dictionary
     freq_dict = build_frequency(text)
     print("Character Frequencies:")
