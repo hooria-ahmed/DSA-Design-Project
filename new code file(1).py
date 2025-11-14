@@ -321,7 +321,7 @@ class HuffmanGUI:
         self.codes = {}
         self.root_node = None
 
-# Your original Huffman classes and functions (keep them as is)
+
 class Node:
     def __init__(self, char, freq):
         self.char = char
