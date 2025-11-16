@@ -191,47 +191,67 @@ class HuffmanGUI:
         if not self.file_path.get():
             messagebox.showwarning("Warning", "Please select a file first!")
             return
-        
+
         self.progress.start()
         self.compress_btn.config(state='disabled')
-        
-        thread = threading.Thread(target=self._compress_thread)
+
+        # Run compression in separate thread
+        def _compress_thread():
+            try:
+                with open(self.file_path.get(), 'r', encoding='utf-8') as file:
+                    text = file.read()
+
+                # Build frequency dictionary
+                freq_dict = build_frequency(text)
+
+                # Build heap and Huffman tree
+                heap = make_heap(freq_dict)
+                while heap.get_size() > 1:
+                    node1 = heap.pop()
+                    node2 = heap.pop()
+                    merged = Node(None, node1.freq + node2.freq)
+                    merged.left = node1
+                    merged.right = node2
+                    heap.push(merged)
+
+                self.root_node = heap.pop()
+                self.codes = generate_codes(self.root_node)
+
+                # Ask user for save location and filename
+                output_file = filedialog.asksaveasfilename(
+                    defaultextension=".bin",
+                    filetypes=[("Binary files", "*.bin"), ("All files", "*.*")],
+                    title="Save compressed file as"
+                )
+
+                if not output_file:
+                    # User cancelled save dialog
+                    self.root.after(0, self._compression_finished)
+                    return
+
+                # Compress file
+                compress(text, self.codes, output_file)
+                compressed_size = os.path.getsize(output_file)
+                original_size = len(text)
+
+                # Calculate statistics
+                compression_ratio = compressed_size / original_size
+                space_saving = (1 - compression_ratio) * 100
+
+                # Update UI in main thread
+                self.root.after(0, self._update_ui_after_compress,
+                                freq_dict, original_size, compressed_size,
+                                compression_ratio, space_saving, text)
+
+            except Exception as e:
+                self.root.after(0, lambda: messagebox.showerror("Error", f"Compression failed: {str(e)}"))
+            finally:
+                self.root.after(0, self._compression_finished)
+
+        thread = threading.Thread(target=_compress_thread)
         thread.daemon = True
         thread.start()
 
-    def _compress_thread(self):
-        try:
-            with open(self.file_path.get(), 'r', encoding='utf-8') as file:
-                text = file.read()
-            
-            freq_dict = build_frequency(text)
-            heap = make_heap(freq_dict)
-            while heap.get_size() > 1:
-                node1 = heap.pop()
-                node2 = heap.pop()
-                merged = Node(None, node1.freq + node2.freq)
-                merged.left = node1
-                merged.right = node2
-                heap.push(merged)
-            
-            self.root_node = heap.pop()
-            self.codes = generate_codes(self.root_node)
-            
-            original_size = len(text)
-            compress(text, self.codes, "compressed.bin")
-            compressed_size = os.path.getsize("compressed.bin")
-            
-            compression_ratio = compressed_size / original_size
-            space_saving = (1 - compression_ratio) * 100
-            
-            self.root.after(0, self._update_ui_after_compress, 
-                          freq_dict, original_size, compressed_size, 
-                          compression_ratio, space_saving, text)
-            
-        except Exception as e:
-            self.root.after(0, lambda: messagebox.showerror("Error", f"Compression failed: {str(e)}"))
-        finally:
-            self.root.after(0, self._compression_finished)
 
     def _update_ui_after_compress(self, freq_dict, original_size, compressed_size, 
                                  compression_ratio, space_saving, text):
