@@ -7,7 +7,7 @@ import threading
 class HuffmanGUI:
     def __init__(self, root):
         self.root = root
-        self.root.title("Huffman File Compressor")
+        self.root.title("File Compressor")
         self.root.geometry("900x700")
         self.root.configure(bg='#2c3e50')
         
@@ -55,7 +55,7 @@ class HuffmanGUI:
         
         # Title
         title_label = ttk.Label(main_frame, 
-                               text="🎯 Huffman File Compressor", 
+                               text="File Compressor", 
                                style='Title.TLabel')
         title_label.pack(pady=(0, 20))
         
@@ -323,40 +323,42 @@ class HuffmanGUI:
 
 
 class Node:
-    def __init__(self, char, freq):
+    def __init__(self, char, freq): # Time Complexity o(1)
         self.char = char
         self.freq = freq
         self.left = None
         self.right = None
         
-    def __lt__(self, other):
+    def __lt__(self, other): # Time Complexity o(1)
         return self.freq < other.freq
     
-    def __repr__(self):
+    def __repr__(self): # Time Complexity o(1)
         return f"Node(Char: '{self.char}', Freq: {self.freq})"
 
 class MinHeap:
-    def __init__(self):
+    def __init__(self): # Time Complexity o(1)
         self.heap = []
 
-    def _parent(self, i):
+    def _parent(self, i): # Time Complexity o(1)
         return (i - 1) // 2
     
-    def _left_child(self, i):
+    def _left_child(self, i): # Time Complexity o(1)
         return (2 * i) + 1
     
-    def _right_child(self, i):
+    def _right_child(self, i): # Time Complexity o(1)
         return (2 * i) + 2
     
-    def _swap(self, i, j):
+    def _swap(self, i, j): # Time Complexity o(1)
         self.heap[i], self.heap[j] = self.heap[j], self.heap[i]
     
-    def _sift_up(self, i):
+    def _sift_up(self, i): 
+        # Fixs heap after insertion
         while i > 0 and self.heap[i] < self.heap[self._parent(i)]:
             self._swap(i, self._parent(i))
             i = self._parent(i)
 
     def _sift_down(self, i):
+        # Fixs heap after removal of root
         min_index = i
         left = self._left_child(i)
         right = self._right_child(i)
