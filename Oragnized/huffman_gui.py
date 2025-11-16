@@ -5,8 +5,8 @@ import os
 import threading
 from huffman_backend import Node, MinHeap, build_frequency, make_heap, generate_codes, compress, decode_text
 
-class HuffmanGUI:
-    def __init__(self, root):
+class HuffmanGUI: #compress_file	Time O(n log k), space O(n)
+    def __init__(self, root): #
         self.root = root
         self.root.title("Huffman File Compressor")
         self.root.geometry("900x700")
@@ -255,6 +255,7 @@ class HuffmanGUI:
 
     def _update_ui_after_compress(self, freq_dict, original_size, compressed_size, 
                                  compression_ratio, space_saving, text):
+        
         self.original_size_var.set(f"Original Size: {original_size} bytes")
         self.compressed_size_var.set(f"Compressed Size: {compressed_size} bytes")
         self.compression_ratio_var.set(f"Compression Ratio: {compression_ratio:.2%}")
