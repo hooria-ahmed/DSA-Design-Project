@@ -1,0 +1,2 @@
+Another rtest file for testing the compression and decompression
+The code is working on the Huffmann algotithm
