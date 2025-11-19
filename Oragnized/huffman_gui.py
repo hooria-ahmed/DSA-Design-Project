@@ -20,6 +20,7 @@ class HuffmanGUI: #compress_file	Time O(n log k), space O(n)
         self.setup_ui()
         self.codes = {}
         self.root_node = None
+        self.compressed_filename = "compressed.bin"  # Added this line
         
     def configure_styles(self):
         self.style.configure('Title.TLabel', 
@@ -229,8 +230,11 @@ class HuffmanGUI: #compress_file	Time O(n log k), space O(n)
                     self.root.after(0, self._compression_finished)
                     return
 
+                # Store the filename for decompression
+                self.compressed_filename = output_file
+
                 # Compress file
-                compress(text, self.codes, output_file)
+                padding = compress(text, self.codes, output_file)
                 compressed_size = os.path.getsize(output_file)
                 original_size = len(text)
 
@@ -277,33 +281,35 @@ class HuffmanGUI: #compress_file	Time O(n log k), space O(n)
         
         messagebox.showinfo("Success", 
                           f"File compressed successfully!\n"
-                          f"Saved as 'compressed.bin'\n"
+                          f"Saved as '{self.compressed_filename}'\n"
                           f"Space saved: {space_saving:.1f}%")
 
     def decompress_file(self):
-        if not os.path.exists("compressed.bin"):
+        # Use the stored filename
+        if not hasattr(self, 'compressed_filename') or not os.path.exists(self.compressed_filename):
             messagebox.showwarning("Warning", "No compressed file found! Please compress a file first.")
             return
         
         try:
-            with open("compressed.bin", "rb") as f:
+            # Simple and correct binary reconstruction
+            with open(self.compressed_filename, "rb") as f:
                 byte_data = f.read()
-                encoded_text = bin(int.from_bytes(byte_data, byteorder="big"))[2:]
             
-            with open("compressed.bin", "rb") as f:
-                first_byte = f.read(1)
-                if first_byte:
-                    first_byte_bin = bin(first_byte[0])[2:].zfill(8)
-                    encoded_text = first_byte_bin + encoded_text[8:]
+            # Convert ALL bytes to binary string properly
+            encoded_text = ""
+            for byte in byte_data:
+                encoded_text += bin(byte)[2:].zfill(8)
             
+            # Just decode it directly
             decoded_text = decode_text(encoded_text, self.root_node)
             
+            # Save and display
             with open("decompressed.txt", "w", encoding="utf-8") as f:
                 f.write(decoded_text)
             
             self.decompressed_preview.delete(1.0, tk.END)
             self.decompressed_preview.insert(tk.END, decoded_text[:1000] + 
-                                           ("..." if len(decoded_text) > 1000 else ""))
+                                        ("..." if len(decoded_text) > 1000 else ""))
             
             messagebox.showinfo("Success", "File decompressed successfully!\nSaved as 'decompressed.txt'")
             
@@ -326,4 +332,3 @@ class HuffmanGUI: #compress_file	Time O(n log k), space O(n)
         self.decompressed_preview.delete(1.0, tk.END)
         self.codes = {}
         self.root_node = None
-
