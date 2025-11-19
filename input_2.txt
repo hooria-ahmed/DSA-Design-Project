@@ -1,3 +1,0 @@
-Hooria loves coding in Python.
-She is currently working on a Huffman File Compressor project.
-This file is just a random sample to test the compression and decompression features.
