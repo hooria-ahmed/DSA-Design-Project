@@ -1,0 +1,15 @@
+This is a test file for Huffman compression.
+Huffman coding is a lossless data compression algorithm.
+The goal is to reduce the size of data without losing any information.
+It works by assigning variable-length codes to input characters.
+More frequent characters get shorter codes, less frequent get longer codes.
+This is the fundamental concept behind Huffman coding.
+
+Sample text with various characters:
+ABCDEFGHIJKLMNOPQRSTUVWXYZ
+abcdefghijklmnopqrstuvwxyz
+0123456789
+!@#$%^&*()_+-=[]{}|;:,.<>?
+
+Repeated characters: aaaa bbbb cccc dddd eeee
+Common words: the quick brown fox jumps over the lazy dog.
